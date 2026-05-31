@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SNEAKER STATION - Official Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .active-nav { border-bottom: 3px solid black; }
+        #cart-modal { transition: opacity 0.3s ease; }
+    </style>
+</head>
+<body class="bg-white font-sans antialiased text-gray-900">
+
+    <nav class="flex items-center justify-between px-6 md:px-12 py-4 border-b bg-white sticky top-0 z-[100]">
+        <div onclick="filterCategory('all')" class="text-xl font-black tracking-tighter cursor-pointer">
+            SNEAKER STATION
+        </div>
+        
+        <div class="hidden md:flex space-x-8 font-semibold text-sm uppercase tracking-wide">
+            <button id="nav-all" onclick="filterCategory('all')" class="hover:text-gray-500 pb-1 active-nav">Semua</button>
+            <button id="nav-pria" onclick="filterCategory('pria')" class="hover:text-gray-500 pb-1">Pria</button>
+            <button id="nav-wanita" onclick="filterCategory('wanita')" class="hover:text-gray-500 pb-1">Wanita</button>
+            <button id="nav-anak" onclick="filterCategory('anak')" class="hover:text-gray-500 pb-1">Anak-anak</button>
+        </div>
+        
+        <div class="flex items-center space-x-6">
+            <i class="fa fa-search text-xl cursor-pointer"></i>
+            <div class="relative cursor-pointer" onclick="toggleCart()">
+                <i class="fa fa-shopping-cart text-xl"></i>
+                <span id="cart-badge" class="absolute -top-2 -right-2 bg-red-600 text-white text-[10px] rounded-full h-4 w-4 flex items-center justify-center font-bold">0</span>
+            </div>
+            <i class="fa-regular fa-user text-xl cursor-pointer"></i>
+        </div>
+    </nav>
+
+    <main id="page-home" class="max-w-7xl mx-auto px-6 md:px-12 py-8">
+        <div class="mb-10 text-center">
+            <h2 id="catalog-title" class="text-3xl font-black uppercase italic">Semua Produk</h2>
+            <div class="h-1 w-20 bg-black mx-auto mt-2"></div>
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="products-grid">
+            </div>
+    </main>
+
+    <section id="page-detail" class="max-w-7xl mx-auto px-6 md:px-12 py-8 hidden">
+        <button onclick="showPage('home')" class="mb-6 text-sm font-bold uppercase flex items-center gap-2 hover:text-gray-500">
+            <i class="fa fa-arrow-left"></i> Kembali ke Katalog
+        </button>
+
+        <div class="flex flex-col lg:flex-row gap-12">
+            <div class="w-full lg:w-3/5 flex flex-col-reverse md:flex-row gap-4">
+                <div class="flex md:flex-col gap-3" id="thumb-list"></div>
+                <div class="flex-1 bg-white border flex items-center justify-center p-8 h-[400px] md:h-[550px]">
+                    <img id="main-frame" src="" class="max-h-full max-w-full object-contain transition duration-300">
+                </div>
+            </div>
+
+            <div class="w-full lg:w-2/5">
+                <p id="det-brand" class="text-red-600 font-black uppercase text-sm tracking-widest"></p>
+                <h1 id="det-title" class="text-3xl font-black uppercase mt-2 leading-tight"></h1>
+                <p id="det-price" class="text-2xl font-light mt-4"></p>
+                
+                <div class="mt-8 border-t pt-8">
+                    <p class="font-bold text-sm mb-4">PILIH UKURAN (EU)</p>
+                    <div class="grid grid-cols-5 gap-2" id="size-box">
+                        <button onclick="pickSize(this, '37')" class="border py-3 text-sm font-bold hover:border-black transition">37</button>
+                        <button onclick="pickSize(this, '38')" class="border py-3 text-sm font-bold hover:border-black transition">38</button>
+                        <button onclick="pickSize(this, '39')" class="border py-3 text-sm font-bold hover:border-black transition">39</button>
+                        <button onclick="pickSize(this, '40')" class="border py-3 text-sm font-bold hover:border-black transition">40</button>
+                        <button onclick="pickSize(this, '41')" class="border py-3 text-sm font-bold hover:border-black transition">41</button>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex flex-col gap-3">
+                    <button id="add-btn" onclick="addCurrentToCart()" class="w-full bg-black text-white py-5 font-black uppercase tracking-widest hover:bg-gray-800 transition disabled:bg-gray-300" disabled>
+                        Tambah ke Keranjang
+                    </button>
+                </div>
+
+                <div class="mt-10">
+                    <h3 class="font-bold text-sm border-b pb-2">INFORMASI PRODUK</h3>
+                    <p id="det-desc" class="text-sm text-gray-600 mt-4 leading-relaxed"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="cart-modal" class="fixed inset-0 bg-black bg-opacity-50 z-[200] hidden flex justify-end">
+        <div class="bg-white w-full max-w-md h-full p-8 shadow-2xl flex flex-col">
+            <div class="flex justify-between items-center border-b pb-4 mb-6">
+                <h2 class="text-xl font-black uppercase">Keranjang Saya</h2>
+                <button onclick="toggleCart()" class="text-2xl">&times;</button>
+            </div>
+            <div id="cart-items-list" class="flex-1 overflow-y-auto space-y-4 text-sm"></div>
+            <div class="border-t pt-6 mt-6">
+                <div class="flex justify-between font-black text-lg mb-6">
+                    <span>TOTAL</span>
+                    <span id="cart-total-price">Rp 0</span>
+                </div>
+                <button onclick="alert('Checkout Berhasil!')" class="w-full bg-green-600 text-white py-4 font-bold uppercase tracking-widest hover:bg-green-700 transition">
+                    Checkout Sekarang
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const db = [
+            // PRIA (4 Produk)
+            { 
+                id: 1, cat: 'pria', brand: 'NIKE', name: 'fx air max plus men sneakers - black/black', price: 2389000, 
+                img: 'Nike tn airmax kanan.webp', 
+                gallery: ['Nike tn airmax.webp', 'Nike tn airmax samping 2.webp','Nike tn airmax atas.webp' ,'Nike tn airmax belakang.webp','Nike tn airmax 2.webp'],
+                desc: 'Biarkan kepribadianmu tercermin dari Nike Air Max Plus, pengalaman Tuned Air yang menawarkan stabilitas premium dan bantalan luar biasa. Dengan desain garis OG bergelombang, aksen TPU dan mesh sejuk di bagian upper, sepatu ini merupakan bentuk pemberontakan gaya.' 
+            },
+            { 
+                id: 2, cat: 'pria', brand: 'ADIDAS', name: 'samba og men sneaker shoes - ftwr white', price: 2200000, 
+                img: 'Adidas samba kanan.webp', 
+                gallery: ['Adidas samba samping.webp', 'Adidas samba atas.webp', 'Adidas samba bawah.webp'],
+                desc: 'Lahir di lapangan, Samba merupakan ikon street style yang tak lekang oleh waktu. Sepatu ini tetap setia pada warisan mereka dengan bahan premium. Sepatu ini terbuat dari kulit dengan lapisan suede dan "Samba" berwarna emas di atas 3-Stripes.' 
+            },
+            { 
+                id: 3, cat: 'pria', brand: 'NEW BALANCE', name: 'New Balance MR530 men running shoes - white with natural indigo', price: 1699000, 
+                img: 'Newbalance kanan.webp', 
+                gallery: ['NB 4.webp', 'NB 2.webp', 'NB 3.webp'],
+                desc: '530 telah kembali, dan hadir dalam berbagai warna baru yang menakjubkan' 
+            },
+            { 
+                id: 4, cat: 'pria', brand: 'PUMA', name: 'speedcat og unisex lifestyle shoes - red', price: 1899000, 
+                img: 'Puma 1.webp', 
+                gallery: ['Puma 2.webp', 'Puma 3.webp', 'Puma 4.webp'],
+                desc: 'Sebuah PUMA klasik yang terinspirasi oleh kecepatan arena pacuan kuda: Speedcat OG. Ini menonjol dari yang lain dengan bentuknya yang terinspirasi dari sepatu balap dan garis-garis ramping yang terlihat cepat dan berani. Hadirkan motorsport ke jalanan dan miliki tren low profile dengan versi baru dari siluet ikonik ini.'
+            },
+            // WANITA (4 Produk)
+            { 
+                id: 5, cat: 'wanita', brand: 'ADIDAS', name: 'gazelle indoor women sneakers - pink', price: 2200000, 
+                img: 'Pink 1.webp', 
+                gallery: ['Pink 2.webp', 'Pink 3.webp', 'Pink 4.webp', 'Pink 5.webp'],
+                desc: 'Awalnya didesain sebagai sepatu latihan indoor, sepatu adidas Gazelle telah menjadi perlengkapan wajib sepanjang masa. Sneaker ikonis ini didesain untuk pemakaian sehari-hari, dengan upper berbahan suede lembut premium dan warna minimalis yang cocok dipadukan dengan pakaianmu. Ketika menyelesaikan tugas atau bertemu teman, desain yang terinspirasi retro ini memberikan apresiasi pada warisan adidas sekaligus menambahkan tampilan dan sensasi mewah pada pakaianmu.' 
+            },
+            { 
+                id: 6, cat: 'wanita', brand: 'NIKE', name: 'p-6000 women sneakers - white/purple dynasty-lt violet ore', price: 1729000, 
+                img: 'nike 1.webp', 
+                gallery: ['nike 2.webp', 'nike 3.webp', 'nike 4.webp', 'nike 5.webp'],
+                desc: 'P-6000 adalah kombinasi dari koleksi sepatu Pegasus di masa lalu. Memberi gaya sepatu lari di awal tahun 2000-an sentuhan modern dengan menggabungkan garis desain sporty dengan tekstil sejuk. Bantalan busanya menambah ukuran tinggi yang terinspirasi oleh sepatu lari untuk kenyamanan yang luar biasa. Upper tekstil dengan lapisan luar kulit sintetis yang awet dan sejuk. Desain klasiknya diambil dari Nike Pegasus 25 dan Nike Pegasus 2006. Sol luar karetnya memberi traksi yang tahan lama. Kerah low-cut' 
+            },
+            { 
+                id: 7, cat: 'wanita', brand: 'VANS', name: 'vans old skool unisex sneakers - black', price: 1099000, 
+                img: 'vans 1.webp', 
+                gallery: ['vans 2.webp', 'vans 3.webp', 'vans 4.webp'],
+                desc: 'OLD SKOOL' 
+            },
+            { 
+                id: 8, cat: 'wanita', brand: 'PUMA', name: 'speedcat ballet sd women sneakers - creamy vanilla/gum', price: 1299000, 
+                img: 'p 1.webp', 
+                gallery: ['p 2.webp', 'p 3.webp','p 4.webp', 'p 5.webp'],
+                desc: 'Mengambil inspirasi dari sepatu balet klasik, Speedcat Ballet bertransformasi dari ikon budaya lari dengan konstruksi slip-on yang menawan. Dengan fitur potongan Formstrip yang unik, tali elastis, dan sol pijakan yang mencengkeram, Speedcat Ballet memberi gaya praktis dari lapangan ke tampilan kasual.' 
+            },
+
+            // ANAK-ANAK (4 Produk)
+            { 
+                id: 9, cat: 'anak', brand: 'NIKE', name: 'air jordan 1 retro low og kids infant basketball shoes - black/black-varsity red-summit white', price: 989000, 
+                img: 'mini 1.webp', 
+                gallery: ['mini 2.webp', 'mini 4.webp', 'mini 5.webp', 'mini 6.webp'],
+                desc: 'NIKE AIR JORDAN 1 RETRO LOW OG KIDS INFANT BASKETBALL SHOES - BLACK/BLACK-VARSITY RED-SUMMIT WHITE' 
+            },
+            { 
+                id: 10, cat: 'anak', brand: 'NIKE', name: 'dunk low kids infant basketball shoes - white/pink rise-white', price: 849000, 
+                img: 'lucu 1.webp', 
+                gallery: ['lucu 2.webp', 'lucu 3.webp', 'lucu 4.webp', 'lucu 5.webp'],
+                desc: 'Nike Dunk Low Baby/Toddler Shoes Pahlawan lapangan kayu ini dibuat ulang untuk kaki kecilnya dengan ruang lebih banyak di jari dan bantalan tambahan di bagian bawah kaki. Panel, bantalan dan pijakan klasik membuatnya tetap seperti versi sepatu basket klasiknya. Kulit sintetis di bagian uppernya awet dan cukup nyaman dipakai sepanjang hari. Lubang-lubang kecil di bagian jari dan samping menambah sirkulasi udara. Tali sepatu elastis Kerah low cut' 
+            },
+            { 
+                id: 11, cat: 'anak', brand: 'NIKE', name: 'air jordan 1 low alt kids pre-school basketball shoes - olive grey/enigma stone-summit white', price: 909000, 
+                img:'nike mini 1.webp', 
+                gallery: ['nike mini 2.webp','nike mini 3.webp','nike mini 4.webp','nike mini 5.webp'],
+                desc: 'Jordan 1 Low Alt Little Kids Shoes Shoes Punya lima menit? Kalau begitu kamu punya waktu untuk memakaikan Jordan ini ke si kecil. Sistem hook-and-loop memudahkannya membuka sepatu dan memakaikannya dengan pas di kaki kecilnya. Tampilannya 100% Jordan klasik. Tetap modis (tentu saja!) dan tetap keren. Tidak ada kerugiannya. Penutup hook-and-loopnya memudahkan lepas-pasang. Penarik tumitnya membantu pemakaian sepatu di kaki kecilnya. Upper kulit menawarkan daya tahan dan struktur. Busa di bagian sol luar melapisi kaki kecilnya. Logo Wings di bagian tumit Jahitan logo Swoosh Desain Jumpman di lidah sepatu' 
+            },
+            { 
+                id: 12, cat: 'anak', brand: 'NIKE', name: 'swoosh 1 essential kids infant sneakers - medium blue/pink glow-hydrogen blue', price: 549000, 
+                img: 'blue 1.webp', 
+                gallery: ['blue 2.webp', 'blue 3.webp', 'blue 4.webp', 'blue 5.webp'],
+                desc: 'Nike Swoosh 1 Essential Baby/Toddler Shoes Ukuran yang lebih alami untuk kaki si kecil. Lebih lebar di area jari, lebih pendek, mudah dilepas-pasang, dan semua kenyamanan yang dibutuhkan untuk bermain sepanjang hari. Ruang untuk Melebarkan Kaki. Kami mendesain sepatu ini dengan toe box lebar agar jemari si kecil dapat melebar dan melentur, kunci untuk perkembangan kaki yang alami dan seimbang. Perkembangan Kaki Alami American Podiatric Medical Association Seal of Acceptance adalah tanda kalau sepatu ini membantu mendorong perkembangan kaki yang alami Tali hook-and-loop Logo Swoosh' 
+            }
+        ];
+
+        let cart = [];
+        let currentProd = null;
+        let currentSize = null;
+
+        function showPage(p) {
+            document.getElementById('page-home').classList.toggle('hidden', p !== 'home');
+            document.getElementById('page-detail').classList.toggle('hidden', p !== 'detail');
+            window.scrollTo(0,0);
+        }
+
+        function filterCategory(cat) {
+            showPage('home');
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active-nav'));
+            document.getElementById(`nav-${cat}`).classList.add('active-nav');
+            
+            const title = { all: 'Semua Produk', pria: 'Koleksi Pria', wanita: 'Koleksi Wanita', anak: 'Koleksi Anak-anak' };
+            document.getElementById('catalog-title').innerText = title[cat];
+            
+            const filtered = cat === 'all' ? db : db.filter(item => item.cat === cat);
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = filtered.map(p => `
+                <div onclick="openDet(${p.id})" class="group cursor-pointer border p-4 hover:shadow-xl transition flex flex-col justify-between">
+                    <div>
+                        <div class="aspect-square bg-white flex items-center justify-center overflow-hidden mb-4">
+                            <img src="${p.img}" class="group-hover:scale-110 transition duration-500 max-h-full max-w-full object-contain">
+                        </div>
+                        <p class="text-[10px] font-black text-gray-400 uppercase">${p.brand}</p>
+                        <h3 class="font-bold text-sm uppercase mt-1 truncate">${p.name}</h3>
+                    </div>
+                    <p class="font-light text-sm mt-4 italic">Rp ${p.price.toLocaleString('id-ID')}</p>
+                </div>
+            `).join('');
+        }
+
+        function openDet(id) {
+            currentProd = db.find(p => p.id === id);
+            currentSize = null;
+            document.getElementById('det-brand').innerText = currentProd.brand;
+            document.getElementById('det-title').innerText = currentProd.name;
+            document.getElementById('det-price').innerText = `Rp ${currentProd.price.toLocaleString('id-ID')}`;
+            document.getElementById('det-desc').innerText = currentProd.desc;
+            document.getElementById('main-frame').src = currentProd.img;
+            
+            document.getElementById('add-btn').disabled = true;
+            document.querySelectorAll('#size-box button').forEach(b => b.classList.remove('bg-black', 'text-white'));
+
+            const thumbs = document.getElementById('thumb-list');
+            thumbs.innerHTML = currentProd.gallery.map(imgUrl => `
+                <div onclick="document.getElementById('main-frame').src='${imgUrl}'" class="w-16 h-16 border cursor-pointer hover:border-black p-1 flex items-center justify-center bg-white">
+                    <img src="${imgUrl}" class="max-h-full max-w-full object-contain">
+                </div>
+            `).join('');
+            
+            showPage('detail');
+        }
+
+        function pickSize(btn, s) {
+            currentSize = s;
+            document.querySelectorAll('#size-box button').forEach(b => b.classList.remove('bg-black', 'text-white'));
+            btn.classList.add('bg-black', 'text-white');
+            document.getElementById('add-btn').disabled = false;
+        }
+
+        function addCurrentToCart() {
+            cart.push({ ...currentProd, size: currentSize });
+            updateCartUI();
+            toggleCart();
+        }
+
+        function updateCartUI() {
+            document.getElementById('cart-badge').innerText = cart.length;
+            const list = document.getElementById('cart-items-list');
+            if(cart.length === 0) {
+                list.innerHTML = '<p class="text-center text-gray-400 mt-10 italic">Keranjang belanja Anda kosong.</p>';
+            } else {
+                list.innerHTML = cart.map((item, idx) => `
+                    <div class="flex gap-4 border-b pb-4">
+                        <img src="${item.img}" class="w-20 h-20 object-contain border bg-white p-1">
+                        <div class="flex-1">
+                            <h4 class="font-black uppercase text-xs">${item.name}</h4>
+                            <p class="text-[10px] text-gray-500">Size: ${item.size}</p>
+                            <p class="font-bold mt-2">Rp ${item.price.toLocaleString('id-ID')}</p>
+                        </div>
+                        <button onclick="removeItem(${idx})" class="text-gray-400 hover:text-red-600"><i class="fa fa-trash"></i></button>
+                    </div>
+                `).join('');
+            }
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            document.getElementById('cart-total-price').innerText = `Rp ${total.toLocaleString('id-ID')}`;
+        }
+
+        function removeItem(i) {
+            cart.splice(i, 1);
+            updateCartUI();
+        }
+
+        function toggleCart() {
+            document.getElementById('cart-modal').classList.toggle('hidden');
+        }
+
+        window.onload = () => filterCategory('all');
+    </script>
+</body>
+</html>
